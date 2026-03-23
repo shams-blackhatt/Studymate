@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>StudyMate NG</title>
+</head>
+
+<body id="body" style="font-family:Arial; background:#e6ecf0; display:flex; justify-content:center;">
+
+<div id="card" style="width:90%; max-width:400px; background:white; padding:20px; margin-top:30px; border-radius:10px; box-shadow:0 0 10px rgba(0,0,0,0.1); text-align:center;">
+
+<h2>📚 StudyMate NG</h2>
+
+<button onclick="toggleMode()">🌙 Toggle Mode</button>
+
+<p id="motivation">Stay consistent, you’re improving every day 💪</p>
+
+<p id="progress">Progress: 0% (0/0)</p>
+
+<input id="search" placeholder="Search..." style="padding:10px; width:95%; margin-bottom:10px;" onkeyup="searchTask()">
+
+<input id="subject" placeholder="Enter subject" style="padding:10px; width:95%; margin-bottom:10px;">
+<input id="task" placeholder="Enter topic" style="padding:10px; width:95%; margin-bottom:10px;">
+
+<button onclick="add()" style="padding:10px; width:100%; background:#4CAF50; color:white; border:none; border-radius:5px;">Add</button>
+
+<ul id="list" style="list-style:none; padding:0; margin-top:15px;"></ul>
+
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+let dark = false;
+
+function save() {
+  localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function updateProgress() {
+  let done = tasks.filter(t => t.done).length;
+  let total = tasks.length;
+  let percent = total === 0 ? 0 : Math.round((done/total)*100);
+
+  document.getElementById("progress").innerText =
+    "Progress: " + percent + "% (" + done + "/" + total + ")";
+}
+
+function createItem(task, index) {
+  let li = document.createElement("li");
+  li.style.display = "flex";
+  li.style.justifyContent = "space-between";
+  li.style.background = "#f9f9f9";
+  li.style.padding = "10px";
+  li.style.marginBottom = "8px";
+  li.style.borderRadius = "5px";
+
+  let span = document.createElement("span");
+  span.innerText = task.subject + " - " + task.text;
+
+  if (task.done) span.style.textDecoration = "line-through";
+
+  span.onclick = function () {
+    tasks[index].done = !tasks[index].done;
+    save();
+    location.reload();
+  };
+
+  let delBtn = document.createElement("button");
+  delBtn.innerText = "❌";
+  delBtn.style.border = "none";
+  delBtn.style.background = "transparent";
+
+  delBtn.onclick = function () {
+    tasks.splice(index, 1);
+    save();
+    location.reload();
+  };
+
+  li.appendChild(span);
+  li.appendChild(delBtn);
+
+  document.getElementById("list").appendChild(li);
+}
+
+function add() {
+  let subject = document.getElementById("subject");
+  let taskInput = document.getElementById("task");
+
+  if (subject.value === "" || taskInput.value === "") return;
+
+  tasks.push({
+    subject: subject.value,
+    text: taskInput.value,
+    done: false
+  });
+
+  save();
+  location.reload();
+}
+
+function searchTask() {
+  let input = document.getElementById("search").value.toLowerCase();
+  let items = document.querySelectorAll("li");
+
+  items.forEach(li => {
+    if (li.innerText.toLowerCase().includes(input)) {
+      li.style.display = "flex";
+    } else {
+      li.style.display = "none";
+    }
+  });
+}
+
+function toggleMode() {
+  dark = !dark;
+
+  if (dark) {
+    document.getElementById("body").style.background = "#121212";
+    document.getElementById("card").style.background = "#1e1e1e";
+    document.getElementById("card").style.color = "white";
+  } else {
+    location.reload();
+  }
+}
+
+tasks.forEach((t, i) => createItem(t, i));
+updateProgress();
+</script>
+
+</body>
+</html>
